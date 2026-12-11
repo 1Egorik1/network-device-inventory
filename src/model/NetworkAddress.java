@@ -11,7 +11,7 @@ public final class NetworkAddress {
         this.mac = normalizeMac(mac);
     }
 
-    private static String validateIp(String ip) {
+    public static String validateIp(String ip) {
         if (ip == null || ip.isBlank()) {
             throw new InvalidAddressException("IP address cannot be empty");
         }
