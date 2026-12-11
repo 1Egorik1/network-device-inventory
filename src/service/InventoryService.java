@@ -5,6 +5,9 @@ import model.NetworkAddress;
 import repository.DeviceRepository;
 import repository.DuplicateDeviceException;
 
+import java.util.Comparator;
+import java.util.List;
+
 public class InventoryService {
     private final DeviceRepository repository;
 
@@ -21,5 +24,22 @@ public class InventoryService {
         Device device = repository.findByIp(address)
                 .orElseThrow(() -> new IllegalArgumentException("Device not found: " + address));
         device.setVulnerable(vulnerable);
+    }
+
+    public List<String> listDevices() {
+        return repository.findAll().stream()
+                .sorted()
+                .map(Device::toString)
+                .toList();
+    }
+
+    public List<Device> vulnerableDevices() {
+        Comparator<Device> byTypeAndName = Comparator.comparing(Device::getType)
+                .thenComparing(Device::getName, String.CASE_INSENSITIVE_ORDER);
+
+        return repository.findAll().stream()
+                .filter(Device::isVulnerable)
+                .sorted(byTypeAndName)
+                .toList();
     }
 }
