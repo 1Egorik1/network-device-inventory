@@ -3,8 +3,10 @@ package service;
 import model.Device;
 import model.NetworkAddress;
 import repository.DeviceRepository;
+import repository.DeviceStorage;
 import repository.DuplicateDeviceException;
 
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -13,20 +15,34 @@ import java.util.stream.Collectors;
 
 public class InventoryService {
     private final DeviceRepository repository;
+    private final DeviceStorage<Device> storage;
 
-    public InventoryService(DeviceRepository repository) {
+    public InventoryService(DeviceRepository repository, DeviceStorage<Device> storage) {
         this.repository = repository;
+        this.storage = storage;
     }
 
-    public void register(Device device) throws DuplicateDeviceException {
+    public void load() throws IOException, DuplicateDeviceException {
+        for (Device device : storage.load()) {
+            repository.add(device);
+        }
+    }
+
+    private void save() throws IOException {
+        storage.save(repository.findAll());
+    }
+
+    public void register(Device device) throws DuplicateDeviceException, IOException {
         repository.add(device);
+        save();
     }
 
-    public void setVulnerable(String ip, boolean vulnerable) {
+    public void setVulnerable(String ip, boolean vulnerable) throws IOException {
         String address = NetworkAddress.validateIp(ip);
         Device device = repository.findByIp(address)
                 .orElseThrow(() -> new IllegalArgumentException("Device not found: " + address));
         device.setVulnerable(vulnerable);
+        save();
     }
 
     public List<String> listDevices() {

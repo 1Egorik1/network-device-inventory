@@ -8,6 +8,7 @@ import model.Workstation;
 import repository.DuplicateDeviceException;
 import service.InventoryService;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -22,7 +23,7 @@ public class ConsoleMenu {
         this.input = input;
     }
 
-    public void run() {
+    public void run() throws IOException {
         System.out.println("C9 - Network Device Inventory");
         while (true) {
             System.out.println();
@@ -56,7 +57,7 @@ public class ConsoleMenu {
         }
     }
 
-    private void registerDevice() throws DuplicateDeviceException {
+    private void registerDevice() throws DuplicateDeviceException, IOException {
         System.out.println("1. Router   2. Switch   3. Server   4. Workstation");
         String type = readLine("Device type: ");
         if (!type.matches("[1-4]")) {
@@ -76,7 +77,7 @@ public class ConsoleMenu {
         System.out.println("Registered: " + device);
     }
 
-    private void updateFlag(boolean vulnerable) {
+    private void updateFlag(boolean vulnerable) throws IOException {
         String ip = readLine("IPv4: ");
         service.setVulnerable(ip, vulnerable);
         System.out.println("Vulnerability flag for " + ip + ": " + (vulnerable ? "yes" : "no"));
