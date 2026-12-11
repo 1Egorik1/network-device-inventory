@@ -9,6 +9,7 @@ import repository.DuplicateDeviceException;
 import service.InventoryService;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -30,6 +31,7 @@ public class ConsoleMenu {
             System.out.println("3. Clear vulnerability flag");
             System.out.println("4. Show all devices");
             System.out.println("5. Show vulnerable devices");
+            System.out.println("6. Show device counts by type");
             System.out.println("0. Exit");
 
             try {
@@ -39,10 +41,11 @@ public class ConsoleMenu {
                     case "3" -> updateFlag(false);
                     case "4" -> printList(service.listDevices(), "No devices registered.");
                     case "5" -> printList(service.vulnerableDevices(), "No devices marked as vulnerable.");
+                    case "6" -> showTypeReport();
                     case "0" -> {
                         return;
                     }
-                    default -> System.out.println("Choose a number from 0 to 5.");
+                    default -> System.out.println("Choose a number from 0 to 6.");
                 }
             } catch (IllegalArgumentException | DuplicateDeviceException e) {
                 System.out.println("Error: " + e.getMessage());
@@ -77,6 +80,16 @@ public class ConsoleMenu {
         String ip = readLine("IPv4: ");
         service.setVulnerable(ip, vulnerable);
         System.out.println("Vulnerability flag for " + ip + ": " + (vulnerable ? "yes" : "no"));
+    }
+
+    private void showTypeReport() {
+        Map<String, Long> counts = service.countByType();
+        if (counts.isEmpty()) {
+            System.out.println("No devices registered.");
+            return;
+        }
+        System.out.println("Devices by type:");
+        counts.forEach((type, count) -> System.out.println(type + ": " + count));
     }
 
     private <T> void printList(List<T> items, String emptyMessage) {
